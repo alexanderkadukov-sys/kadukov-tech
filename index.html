@@ -369,10 +369,15 @@ body .workspace-content .site-map { gap:18px; }
 #priceFilter { margin-bottom:14px; }
 #priceFilter input { min-height:46px; background:var(--surface); }
 #priceCount { margin:6px 0 0; color:var(--muted); font-size:.85rem; }
+.home-invoice { margin-top:10px; }
 .price-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 285px),1fr)); gap:9px; }
-body .price-list .quick-result { height:100%; padding:12px 14px; border:1px solid var(--line); border-radius:11px; box-shadow:0 2px 6px #102a4510; }
+.price-entry, .price-list > .quick-result { border:1px solid var(--line); border-radius:11px; box-shadow:0 2px 6px #102a4510; }
+.price-entry { display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--surface); }
+body .price-list .quick-result { flex:1; padding:8px 10px; }
+body .price-entry .quick-result { border:1px solid transparent; }
 body .price-list .quick-result:is(:hover,:focus-visible) { border-color:var(--blue); }
 body .price-list .quick-price-heading { display:grid; justify-content:start; }
+.price-entry .btn { min-height:44px; padding:8px 12px; }
 @media (min-width:900px) {
   body #quickHome #serviceStrip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
   body #quickHome #serviceStrip .quick-service::before { aspect-ratio:2.6; }
@@ -474,7 +479,8 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
       <a class="hub-action" href="?service=repair" data-page="phone">Обсудить ремонт <span aria-hidden="true">→</span></a></div>
     </section>
   </div>
-  <div class="directions-heading"><h2>Услуги мастерской</h2><a href="?price=1" data-quick-info="prices">Проверенные цены</a></div>
+  <a class="btn home-invoice" href="?price=1" data-quick-info="prices">Запросить счёт</a>
+  <div class="directions-heading"><h2>Услуги мастерской</h2></div>
   <nav class="quick-directions" aria-label="Направления">
     <div class="primary-services" id="serviceStrip">
       <a class="quick-service" data-page="phone" href="?service=repair">
@@ -582,6 +588,7 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
   <p>Ежедневно с 10:00 до 21:00<br>Москва · встреча по договорённости</p>
 </section>
 <div id="priceFilter" hidden>
+  <p class="muted">Выберите товар. Мастер подтвердит наличие и пришлёт ссылку на оплату в Telegram.</p>
   <label class="field" for="priceQuery"><span class="field-title">Найти модель или деталь в прайсе</span><input type="search" id="priceQuery" placeholder="Например, экран Samsung S10" maxlength="120" autocomplete="off"></label>
   <p id="priceCount" role="status"></p>
 </div>
@@ -1797,6 +1804,12 @@ topics.push({
 });
 
 const priceQuery = $('#priceQuery');
+function priceInvoiceDraft(product) {
+  return window.kadukovInvoiceDraft?.({
+    name: product.name, priceRub: product.price, variant: product.variant, sku: product.sku
+  });
+}
+
 function renderPriceList() {
   const query = priceQuery.value.trim();
   const exactParts = priceMatches(query).filter(result => result.info).map(result => result.info);
@@ -1807,7 +1820,22 @@ function renderPriceList() {
   });
   const results = document.createElement('div');
   results.className = 'price-list';
-  results.append(...matching.map(product => resultControl(priceResult(product))));
+  for (const product of matching) {
+    const card = document.createElement('article');
+    card.className = 'price-entry';
+    card.append(resultControl(priceResult(product)));
+    const draft = priceInvoiceDraft(product);
+    if (draft) {
+      const invoice = document.createElement('button');
+      invoice.type = 'button';
+      invoice.className = 'btn';
+      invoice.textContent = 'Запросить счёт';
+      invoice.setAttribute('aria-label', 'Запросить счёт — ' + product.name);
+      invoice.onclick = () => openTelegramDraft(draft);
+      card.append(invoice);
+    }
+    results.append(card);
+  }
   if (!matching.length) {
     const ask = resultControl({title: 'Уточнить у мастера', description: 'Проверим совместимость, цену и наличие.', href: requestUrl('parts', 4, query)});
     results.append(ask);
@@ -1841,9 +1869,7 @@ function openQuickInfo(key) {
   requestLink.toggleAttribute('data-route', Boolean(product));
   requestLink.toggleAttribute('data-focus', !product);
   requestLink.textContent = product ? 'Уточнить наличие' : 'Описать задачу';
-  const invoiceDraft = product && window.kadukovInvoiceDraft?.({
-    name: product.name, priceRub: product.price, variant: product.variant
-  });
+  const invoiceDraft = product && priceInvoiceDraft(product);
   const invoiceButton = $('#quickInfoInvoice');
   invoiceButton.hidden = !invoiceDraft;
   invoiceButton.onclick = invoiceDraft ? () => openTelegramDraft(invoiceDraft) : null;
