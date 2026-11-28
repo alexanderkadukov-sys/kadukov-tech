@@ -31,6 +31,20 @@ function contact(x) {
  link.rel = 'noopener noreferrer';
  return link;
 }
+function invoiceLink(product) {
+ if (product.stock_status === 'out_of_stock') return null;
+ const draft = window.kadukovInvoiceDraft?.({
+  name: product.name, priceRub: product.price_rub, sku: product.sku, variant: product.variant
+ });
+ if (!draft) return null;
+ const link = node('a', 'Запросить счёт', 'button primary');
+ const url = new URL('https://t.me/Kaduk0v');
+ url.searchParams.set('text', draft);
+ link.href = url.href;
+ link.target = '_blank';
+ link.rel = 'noopener noreferrer';
+ return link;
+}
 function copyItem(x){const b=button('Копировать товар',async()=>{try{await navigator.clipboard.writeText([x.name,x.sku,price(x)].filter(Boolean).join(' · '));b.textContent='Скопировано';}catch{b.textContent='Не удалось скопировать';}});return b;}
 function stockLabel(x){const p=node('p',stocks[x.stock_status]||stocks.unknown,'stock');p.dataset.status=x.stock_status;return p;}
 function showDetail(x,cover){
@@ -51,7 +65,16 @@ function showDetail(x,cover){
  if(x.compatibility)info.append(node('p','Совместимость: '+x.compatibility));
  if(x.description)info.append(node('p',x.description));
  const actions=node('div',undefined,'actions');
- actions.append(contact(x),copyItem(x));info.append(actions);body.append(info);
+  const invoice = invoiceLink(x);
+  if (invoice) {
+   info.append(node('p', 'После подтверждения наличия и суммы мастер пришлёт разовую ссылку на оплату. Способ оплаты можно выбрать при открытии счёта.', 'meta'));
+   const contactLink = contact(x);
+   contactLink.classList.remove('primary');
+   actions.append(invoice, contactLink);
+  } else {
+   actions.append(contact(x));
+  }
+  actions.append(copyItem(x));info.append(actions);body.append(info);
  const dialog=$('productDialog');
  if(!dialog.open)dialog.showModal();
 }
@@ -77,7 +100,7 @@ function card(x,token){
  body.append(stockLabel(x));
  const actions=node('div',undefined,'actions');
  const details=button('Подробнее',()=>showDetail(x,photo?.querySelector('img')));
- details.className='secondary';actions.append(details,contact(x));body.append(actions);item.append(body);
+  details.className='secondary';actions.append(details,invoiceLink(x) || contact(x));body.append(actions);item.append(body);
  return item;
 }
  function normalizeQuery(value) {
