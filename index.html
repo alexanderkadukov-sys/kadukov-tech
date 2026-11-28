@@ -107,8 +107,6 @@ body{--bg:#f9fafb;--surface:#fff;--ink:#17222e;--muted:#5e6b79;--line:#dfe5eb;--
 .quick-dialog:focus{outline:0}
 .quick-dialog #request,.quick-dialog #catalog{margin:0;padding:0;border:0;box-shadow:none}
 .quick-dialog [hidden]{display:none}
-.foreign-number-entry{margin:12px 0 0}
-.foreign-number-entry .btn{min-height:42px}
 #foreignNumberRequest,#foreignNumberReview{margin:0;padding:0;border:0;box-shadow:none}
 #foreignNumberReview textarea{min-height:130px}
 .quick-info-topic{display:block;width:100%;padding:8px 10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
@@ -300,8 +298,7 @@ body #quickHome #serviceStrip .quick-service:focus-visible { outline:2px solid #
 body #quickHome #serviceStrip .quick-service:hover { border-color:#68c4b6; box-shadow:0 5px 10px #183e4c52; }
 body #quickHome #serviceStrip .quick-service::before { border-bottom:1px solid #78c0bc45; }
 body #quickHome #serviceStrip .service-label { min-height:45px; display:grid; place-items:center; padding:7px 4px; }
-body #quickHome .foreign-number-entry { margin-top:3px; }
-body #quickHome .foreign-number-entry .btn { border-color:var(--line); background:var(--page-light); color:var(--blue); text-align:left; }
+.foreign-number-entry { margin-top:10px; }
 body .workshop-trust-grid { border-color:var(--line); border-radius:14px; box-shadow:var(--panel-shadow); }
 body .workshop-trust-grid .workshop-rating { background:linear-gradient(145deg,#e4fbf1,#bee9db); }
 #order.workshop-request .orderbox h2 { letter-spacing:-.035em; }
@@ -321,33 +318,96 @@ body .workspace-content :is(#quickRequestContent #request, #foreignNumberRequest
 }
 body #foreignNumberDialog .workspace-content { max-width:1240px; }
 #foreignNumberTitle:focus { outline:none; }
-#foreignNumberIntro { max-width:80ch; margin-bottom:16px; }
-#foreignNumberRequest .foreign-choices {
-  display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:16px;
+.foreign-feature, .foreign-hero {
+  --foreign-mint:#a5f6dd;
+  display:grid; align-items:center; gap:clamp(12px,2vw,26px);
+  color:#f4fffd; border:1px solid #3a6873; border-radius:18px;
+  background:radial-gradient(ellipse at 92% 0%, #205e60, transparent 65%), linear-gradient(125deg,#102335,#153448);
+  box-shadow:0 8px 23px #102b4926;
 }
-.foreign-choice { min-width:0; margin:0; padding:0; border:0; }
-.foreign-choice legend { margin-bottom:7px; padding:0; color:var(--ink); font-size:1rem; font-weight:700; }
-.foreign-choice-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.foreign-feature {
+  grid-template-columns:auto minmax(0,1fr) auto;
+  padding:clamp(12px,2vw,22px); text-decoration:none;
+}
+.foreign-feature:is(:hover,:focus-visible) { color:#fff; border-color:#71c6b4; box-shadow:0 8px 23px #102b4942; }
+.foreign-feature:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.foreign-feature-copy, .foreign-hero-copy { display:grid; gap:5px; min-width:0; }
+.foreign-feature .service-label { color:inherit; font-size:clamp(1rem,2vw,1.4rem); line-height:1.2; }
+.foreign-feature-copy small, #foreignNumberIntro { color:#cde5e8; line-height:1.45; }
+.foreign-feature-action {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px;
+  padding:9px 14px; border:1px solid #a5f6dd80; border-radius:10px; background:var(--foreign-mint);
+  color:#10343b; font-weight:750; white-space:nowrap;
+}
+.foreign-hero {
+  grid-template-columns:minmax(0,1fr) auto; margin-bottom:14px;
+  padding:clamp(14px,2.8vw,34px); overflow:hidden;
+}
+.foreign-hero h3 { margin:0; font-size:clamp(1.2rem,2.7vw,2rem); line-height:1.12; letter-spacing:-.035em; color:inherit; }
+#foreignNumberIntro { max-width:55ch; margin:0; font-size:clamp(.84rem,1.5vw,1rem); }
+.foreign-art {
+  --art-size:clamp(52px,7vw,78px);
+  position:relative; isolation:isolate; display:grid; place-items:center;
+  width:var(--art-size); aspect-ratio:1; border-radius:50%;
+  border:1px solid #9de9df40;
+  background:repeating-radial-gradient(circle,transparent 0 17%,#82d7cd28 18% 19%,transparent 20% 32%),#224b5f;
+}
+.foreign-hero .foreign-art { --art-size:clamp(49px,11vw,114px); }
+.foreign-art::before {
+  content:""; position:absolute; inset:34% -9%; z-index:-1; border:1px solid #90e9d68c;
+  border-radius:50%; transform:rotate(-27deg);
+}
+.foreign-art::after {
+  content:""; position:absolute; top:23%; right:9%; width:5px; height:5px; border-radius:50%;
+  background:#d3ffea; box-shadow:0 0 10px #93ffe0;
+}
+.foreign-art-sim {
+  width:44%; height:55%; display:grid; place-items:center;
+  clip-path:polygon(0 0,68% 0,100% 29%,100% 100%,0 100%);
+  border-radius:2px; background:linear-gradient(145deg,#d9fff0,#6ed8bc); transform:rotate(12deg);
+}
+.foreign-art-sim::after {
+  content:""; width:63%; height:53%; border:1px solid #478273; border-radius:3px;
+  background:linear-gradient(90deg,transparent 35%,#478273 36% 43%,transparent 44%),
+    repeating-linear-gradient(0deg,#bfefaa 0 28%,#478273 29% 35%);
+}
+#foreignNumberRequest .foreign-choices {
+  display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:12px;
+}
+.foreign-choice {
+  min-width:0; margin:0; padding:9px; border:1px solid var(--line); border-radius:13px;
+  background:linear-gradient(155deg,var(--page-light),var(--page-base));
+}
+.foreign-choice legend { padding:0 6px; color:var(--ink); font-size:1rem; font-weight:750; }
+.foreign-choice-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .foreign-choice-country .foreign-choice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .foreign-choice .field { margin-top:10px; }
+.foreign-request-details {
+  padding:clamp(10px,2vw,18px); border:1px solid var(--line); border-radius:13px; background:var(--page-light);
+}
+.foreign-request-details .note { margin:0; }
+.foreign-request-details .request-buttons .btn { flex:0 1 230px; }
+#foreignNumberDialog { --foreign-selection:#147566; --foreign-selected-bg:#e3f8ef; --foreign-on-selection:#fff; }
+body.dark #foreignNumberDialog { --foreign-selection:#84e9d2; --foreign-selected-bg:#1f4449; --foreign-on-selection:#10343b; }
 .foreign-tile { position:relative; min-width:0; cursor:pointer; }
 .foreign-tile > input[type="radio"] {
   position:absolute; z-index:1; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
 }
 .foreign-tile-body {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  height:100%; min-height:78px; gap:2px; padding:5px 3px 7px;
-  background:var(--page-light); color:var(--ink); border:1px solid var(--line); border-radius:12px;
-  text-align:center; font-size:.76rem; line-height:1.15; font-weight:650; overflow-wrap:anywhere;
+  height:100%; min-height:70px; gap:3px; padding:4px 2px 6px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+  text-align:center; font-size:.75rem; line-height:1.15; font-weight:650; overflow-wrap:anywhere;
 }
-.foreign-tile > input:focus-visible + .foreign-tile-body { outline:2px solid var(--blue); outline-offset:1px; }
-.foreign-tile > input:checked + .foreign-tile-body { background:var(--soft); border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); }
+.foreign-tile > input:is(:focus-visible,:invalid:focus) + .foreign-tile-body { outline:2px solid var(--foreign-selection); outline-offset:1px; }
+.foreign-tile > input:checked + .foreign-tile-body {
+  background:var(--foreign-selected-bg); border-color:var(--foreign-selection); box-shadow:inset 0 0 0 1px var(--foreign-selection);
+}
 .foreign-tile-check { display:none; }
 .foreign-tile > input:checked + .foreign-tile-body .foreign-tile-check {
   position:absolute; top:4px; right:4px; display:grid; place-items:center;
-  width:15px; height:15px; border-radius:50%; background:var(--blue); color:var(--surface); font-size:10px;
+  width:16px; height:16px; border-radius:50%; background:var(--foreign-selection); color:var(--foreign-on-selection); font-size:10px;
 }
-.foreign-tile > input:invalid:focus + .foreign-tile-body { outline:2px solid var(--blue); outline-offset:1px; }
 .foreign-tile-icon {
   position:relative; display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:10px;
   background:#fff;
@@ -359,11 +419,24 @@ body #foreignNumberDialog .workspace-content { max-width:1240px; }
   border-radius:4px; background:#126446; color:#fff; font-size:9px; font-weight:800;
 }
 .foreign-tile small { display:block; margin-top:2px; color:var(--muted); font-size:.7rem; }
-@media (hover:hover) { .foreign-tile:hover .foreign-tile-body { border-color:var(--blue); } }
-@media (max-width:760px) {
+@media (hover:hover) { .foreign-tile:hover .foreign-tile-body { border-color:var(--foreign-selection); } }
+@media (max-width:850px) {
   #foreignNumberRequest .foreign-choices { grid-template-columns:minmax(0,1fr); gap:12px; }
 }
-@media (max-width:360px) { .foreign-choice-apps .foreign-choice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:560px) {
+  .foreign-feature { grid-template-columns:auto minmax(0,1fr); gap:8px 12px; }
+  .foreign-feature-action { grid-column:2; justify-self:start; min-height:36px; padding:5px 10px; font-size:.8rem; }
+  .foreign-hero { gap:8px; }
+  .foreign-choice-country .foreign-tile-body { font-size:.71rem; }
+  .foreign-request-details .request-buttons .btn { flex:1; }
+}
+@media (max-width:380px) {
+  .foreign-choice-country .foreign-choice-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:360px) {
+  .foreign-choice-apps .foreign-choice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .foreign-hero { padding:12px; }
+}
 body .workspace-content .site-map { gap:18px; }
 .workspace-content .site-map h3 { color:var(--blue); }
 #priceFilter { margin-bottom:14px; }
@@ -500,7 +573,13 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
       <a class="quick-service" href="?info=contact" data-quick-info="contact"><span class="service-label">Контакты</span></a>
     </div>
   </nav>
-  <div class="foreign-number-entry"><a class="btn alt" data-page="foreign-number" href="?service=foreign-number">Подключение сервиса с иностранным номером</a></div>
+  <div class="foreign-number-entry">
+    <a class="foreign-feature" data-page="foreign-number" href="?service=foreign-number">
+      <span class="foreign-art" aria-hidden="true"><span class="foreign-art-sim"></span></span>
+      <span class="foreign-feature-copy"><strong class="service-label">Иностранный номер и eSIM</strong><small>Проверим ваш номер для нужного сервиса или поможем подобрать SIM/eSIM.</small></span>
+      <span class="foreign-feature-action">Выбрать сервис <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
 </div></section>
 <section class="service-page" id="servicePage" aria-labelledby="servicePageTitle" hidden>
   <div class="service-page-hero">
@@ -626,8 +705,14 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
   <div id="serviceDialogOptions" class="service-options"></div>
 </dialog>
 <dialog class="modal quick-dialog" id="foreignNumberDialog" aria-labelledby="foreignNumberTitle">
-  <header><h2 id="foreignNumberTitle" tabindex="-1">Иностранный номер</h2><button type="button" class="square" data-close-quick aria-label="Закрыть">×</button></header>
-  <p class="window-intro" id="foreignNumberIntro">Проверим, подойдёт ли ваш номер для подключения сервиса. Если нужен новый, подберём варианты SIM или eSIM. Стоимость согласуем до оплаты.</p>
+  <header><h2 id="foreignNumberTitle" tabindex="-1">SIM и eSIM</h2><button type="button" class="square" data-close-quick aria-label="Закрыть">×</button></header>
+  <div class="foreign-hero">
+    <div class="foreign-hero-copy">
+      <h3>Подключение с иностранным номером</h3>
+      <p id="foreignNumberIntro">Укажите сервис и страну номера. Проверим совместимость и согласуем стоимость до оплаты.</p>
+    </div>
+    <span class="foreign-art" aria-hidden="true"><span class="foreign-art-sim"></span></span>
+  </div>
   <form class="formgrid" id="foreignNumberRequest">
     <div class="foreign-choices full">
       <fieldset class="foreign-choice foreign-choice-apps" id="foreignPlatformChoice">
@@ -641,21 +726,23 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
         <label class="field" hidden><span class="field-title">Название страны</span><input name="otherCountry" maxlength="60" disabled></label>
       </fieldset>
     </div>
-    <label class="field"><span class="field-title">Способ подтверждения в сервисе</span>
-      <select name="channel"><option>Нужно уточнить</option><option>SMS</option><option>WhatsApp</option></select>
-    </label>
-    <label class="field"><span class="field-title">У вас уже есть SIM или eSIM?</span>
-      <select name="sim" required>
-        <option value="" disabled selected>Выберите вариант</option>
-        <option>Да, номер мой</option><option>Нет, нужна помощь с подбором</option>
-      </select>
-    </label>
-    <label class="field full"><span class="field-title">Что нужно настроить?</span>
-      <textarea name="details" maxlength="400" rows="2" placeholder="Например, хочу настроить рабочий аккаунт"></textarea>
-      <span class="field-hint">Необязательно. Не указывайте пароли и коды подтверждения.</span>
-    </label>
-    <p class="note full">Код придёт на ваш номер. Вы введёте его самостоятельно в самом сервисе.</p>
-    <div class="request-buttons full"><button class="btn" type="submit">Подготовить заявку</button></div>
+    <div class="formgrid foreign-request-details full">
+      <label class="field"><span class="field-title">У вас уже есть SIM или eSIM?</span>
+        <select name="sim" required>
+          <option value="" disabled selected>Выберите вариант</option>
+          <option>Да, номер мой</option><option>Нет, нужна помощь с подбором</option>
+        </select>
+      </label>
+      <label class="field"><span class="field-title">Способ подтверждения в сервисе</span>
+        <select name="channel"><option>Нужно уточнить</option><option>SMS</option><option>WhatsApp</option></select>
+      </label>
+      <label class="field full"><span class="field-title">Что нужно настроить?</span>
+        <textarea name="details" maxlength="400" rows="2" placeholder="Например, хочу настроить рабочий аккаунт"></textarea>
+        <span class="field-hint">Необязательно. Не указывайте пароли и коды подтверждения.</span>
+      </label>
+      <p class="note full">Если сервис пришлёт код, введите его самостоятельно в самом сервисе.</p>
+      <div class="request-buttons full"><button class="btn" type="submit">Подготовить заявку</button></div>
+    </div>
   </form>
   <section class="formgrid" id="foreignNumberReview" aria-label="Черновик заявки" hidden>
     <label class="field full"><span class="field-title">Черновик заявки</span><textarea id="foreignNumberDraft" rows="5" readonly></textarea></label>
