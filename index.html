@@ -319,6 +319,51 @@ body .workspace-content :is(#quickRequestContent #request, #foreignNumberRequest
   background:var(--surface); padding:clamp(10px, 2vw, 20px); border:1px solid var(--line);
   border-radius:14px; box-shadow:var(--panel-shadow);
 }
+body #foreignNumberDialog .workspace-content { max-width:1240px; }
+#foreignNumberTitle:focus { outline:none; }
+#foreignNumberIntro { max-width:80ch; margin-bottom:16px; }
+#foreignNumberRequest .foreign-choices {
+  display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:16px;
+}
+.foreign-choice { min-width:0; margin:0; padding:0; border:0; }
+.foreign-choice legend { margin-bottom:7px; padding:0; color:var(--ink); font-size:1rem; font-weight:700; }
+.foreign-choice-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.foreign-choice-country .foreign-choice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.foreign-choice .field { margin-top:10px; }
+.foreign-tile { position:relative; min-width:0; cursor:pointer; }
+.foreign-tile > input[type="radio"] {
+  position:absolute; z-index:1; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+}
+.foreign-tile-body {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:100%; min-height:78px; gap:2px; padding:5px 3px 7px;
+  background:var(--page-light); color:var(--ink); border:1px solid var(--line); border-radius:12px;
+  text-align:center; font-size:.76rem; line-height:1.15; font-weight:650; overflow-wrap:anywhere;
+}
+.foreign-tile > input:focus-visible + .foreign-tile-body { outline:2px solid var(--blue); outline-offset:1px; }
+.foreign-tile > input:checked + .foreign-tile-body { background:var(--soft); border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); }
+.foreign-tile-check { display:none; }
+.foreign-tile > input:checked + .foreign-tile-body .foreign-tile-check {
+  position:absolute; top:4px; right:4px; display:grid; place-items:center;
+  width:15px; height:15px; border-radius:50%; background:var(--blue); color:var(--surface); font-size:10px;
+}
+.foreign-tile > input:invalid:focus + .foreign-tile-body { outline:2px solid var(--blue); outline-offset:1px; }
+.foreign-tile-icon {
+  position:relative; display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:10px;
+  background:#fff;
+  box-shadow:0 2px 6px #102a451b; color:#184b68; font-size:18px; font-weight:750;
+}
+.foreign-tile-image { background:url('service-choice-icons.png') var(--icon-x) var(--icon-y) / 320px 120px no-repeat #fff; }
+.foreign-tile-business .foreign-tile-icon::after {
+  content:'B'; display:grid; place-items:center; position:absolute; right:2px; bottom:2px; width:13px; height:13px;
+  border-radius:4px; background:#126446; color:#fff; font-size:9px; font-weight:800;
+}
+.foreign-tile small { display:block; margin-top:2px; color:var(--muted); font-size:.7rem; }
+@media (hover:hover) { .foreign-tile:hover .foreign-tile-body { border-color:var(--blue); } }
+@media (max-width:760px) {
+  #foreignNumberRequest .foreign-choices { grid-template-columns:minmax(0,1fr); gap:12px; }
+}
+@media (max-width:360px) { .foreign-choice-apps .foreign-choice-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 body .workspace-content .site-map { gap:18px; }
 .workspace-content .site-map h3 { color:var(--blue); }
 #priceFilter { margin-bottom:14px; }
@@ -568,27 +613,21 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
   <div id="serviceDialogOptions" class="service-options"></div>
 </dialog>
 <dialog class="modal quick-dialog" id="foreignNumberDialog" aria-labelledby="foreignNumberTitle">
-  <header><h2 id="foreignNumberTitle" tabindex="-1">Подключение сервиса с иностранным номером</h2><button type="button" class="square" data-close-quick aria-label="Закрыть">×</button></header>
-  <p class="window-intro" id="foreignNumberIntro">Проверим требования сервиса и подскажем, подойдёт ли ваш номер. Если нужен новый, пришлём варианты SIM или eSIM с номером нужной страны и поможем с подключением. Стоимость согласуем до оплаты.</p>
+  <header><h2 id="foreignNumberTitle" tabindex="-1">Иностранный номер</h2><button type="button" class="square" data-close-quick aria-label="Закрыть">×</button></header>
+  <p class="window-intro" id="foreignNumberIntro">Проверим, подойдёт ли ваш номер для подключения сервиса. Если нужен новый, подберём варианты SIM или eSIM. Стоимость согласуем до оплаты.</p>
   <form class="formgrid" id="foreignNumberRequest">
-    <label class="field"><span class="field-title">Сервис</span>
-      <select name="platform" required>
-        <option value="" disabled selected>Выберите сервис</option>
-        <option>OpenAI / ChatGPT</option><option>WhatsApp Business</option><option>WhatsApp</option>
-        <option>Amazon</option><option>Apple</option><option>Discord</option><option>Facebook</option>
-        <option>Google</option><option>Instagram</option><option>Microsoft</option><option>Outlook</option>
-        <option>Snapchat</option><option>Telegram</option><option value="other">Другой сервис</option>
-      </select>
-    </label>
-    <label class="field"><span class="field-title">Страна номера</span>
-      <select name="country" required>
-        <option value="" disabled selected>Выберите страну</option>
-        <option>Великобритания</option><option>Германия</option><option>США</option>
-        <option>Не знаю, нужна помощь</option><option value="other">Другая страна</option>
-      </select>
-    </label>
-    <label class="field" hidden><span class="field-title">Название сервиса</span><input name="otherPlatform" maxlength="80" disabled></label>
-    <label class="field" hidden><span class="field-title">Название страны</span><input name="otherCountry" maxlength="60" disabled></label>
+    <div class="foreign-choices full">
+      <fieldset class="foreign-choice foreign-choice-apps" id="foreignPlatformChoice">
+        <legend>Выберите сервис</legend>
+        <div class="foreign-choice-grid"></div>
+        <label class="field" hidden><span class="field-title">Название сервиса</span><input name="otherPlatform" maxlength="80" disabled></label>
+      </fieldset>
+      <fieldset class="foreign-choice foreign-choice-country" id="foreignCountryChoice">
+        <legend>Страна номера</legend>
+        <div class="foreign-choice-grid"></div>
+        <label class="field" hidden><span class="field-title">Название страны</span><input name="otherCountry" maxlength="60" disabled></label>
+      </fieldset>
+    </div>
     <label class="field"><span class="field-title">Способ подтверждения в сервисе</span>
       <select name="channel"><option>Нужно уточнить</option><option>SMS</option><option>WhatsApp</option></select>
     </label>
@@ -1389,13 +1428,71 @@ const foreignNumberDraft = $('#foreignNumberDraft');
 const foreignNumberStatus = $('#foreignNumberStatus');
 const foreignFields = foreignNumberRequest.elements;
 const foreignDraftKey = 'kadukov-foreign-number-draft-v1';
-const foreignDraftFields = [...foreignFields].filter(field => field.name);
+// The sprite uses Gil Barbara and Simple Icons brand marks and FlagCDN country flags.
+const foreignApps = [
+  'OpenAI / ChatGPT', 'WhatsApp', 'WhatsApp Business', 'Google', 'Telegram', 'Apple', 'Microsoft',
+  'Outlook', 'Amazon', 'Instagram', 'Facebook', 'Discord', 'Snapchat'
+].map((name, icon) => ({name, icon}));
+foreignApps.push({name:'Другой сервис', value:'other', symbol:'+'});
+const foreignCountries = [
+  ['США', '+1'], ['Великобритания', '+44'], ['Германия', '+49'], ['Франция', '+33'],
+  ['Канада', '+1'], ['Нидерланды', '+31'], ['Турция', '+90'], ['Казахстан', '+7']
+].map(([name, prefix], index) => ({name, prefix, icon:16 + index}));
+foreignCountries.push(
+  {name:'Нужна помощь с выбором', value:'Не знаю, нужна помощь', symbol:'?'},
+  {name:'Другая страна', value:'other', symbol:'+'}
+);
+
+function renderForeignChoices(fieldset, group, choices) {
+  const grid = fieldset.querySelector('.foreign-choice-grid');
+  for (const {name, value = name, prefix, icon, symbol} of choices) {
+    const label = document.createElement('label');
+    label.className = name === 'WhatsApp Business' ? 'foreign-tile foreign-tile-business' : 'foreign-tile';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = group;
+    radio.value = value;
+    radio.required = true;
+    const tile = document.createElement('span');
+    tile.className = 'foreign-tile-body';
+    const badge = document.createElement('span');
+    badge.className = 'foreign-tile-icon';
+    badge.setAttribute('aria-hidden', 'true');
+    if (icon !== undefined) {
+      badge.classList.add('foreign-tile-image');
+      badge.style.setProperty('--icon-x', -40 * (icon % 8) + 'px');
+      badge.style.setProperty('--icon-y', -40 * Math.floor(icon / 8) + 'px');
+    } else badge.textContent = symbol;
+    const caption = document.createElement('span');
+    caption.textContent = name;
+    if (prefix) {
+      const code = document.createElement('small');
+      code.textContent = prefix;
+      caption.append(code);
+    }
+    const check = document.createElement('span');
+    check.className = 'foreign-tile-check';
+    check.setAttribute('aria-hidden', 'true');
+    check.textContent = '✓';
+    tile.append(badge, caption, check);
+    label.append(radio, tile);
+    grid.append(label);
+  }
+}
+
+const foreignPlatformChoice = $('#foreignPlatformChoice');
+const foreignCountryChoice = $('#foreignCountryChoice');
+renderForeignChoices(foreignPlatformChoice, 'platform', foreignApps);
+renderForeignChoices(foreignCountryChoice, 'country', foreignCountries);
+const foreignDraftFields = [...new Set([...foreignFields].map(field => field.name).filter(Boolean))];
 try {
   const saved = JSON.parse(sessionStorage.getItem(foreignDraftKey) || '{}');
-  for (const field of foreignDraftFields) {
-    const value = saved?.[field.name];
+  for (const name of foreignDraftFields) {
+    const field = foreignFields.namedItem(name);
+    const value = saved?.[name];
     if (typeof value !== 'string') continue;
-    if (field.matches('select')) {
+    if (field instanceof RadioNodeList) field.value = value;
+    else if (field.matches('select')) {
       if ([...field.options].some(option => option.value === value)) field.value = value;
     } else {
       field.value = value.slice(0, field.maxLength);
@@ -1405,24 +1502,24 @@ try {
 
 foreignNumberRequest.addEventListener('input', () => {
   try {
-    const draft = Object.fromEntries(foreignDraftFields.map(field => [field.name, field.value]));
+    const draft = Object.fromEntries(foreignDraftFields.map(name => [name, foreignFields.namedItem(name).value]));
     sessionStorage.setItem(foreignDraftKey, JSON.stringify(draft));
   } catch {}
 });
 
 const foreignChoices = [
-  { select: foreignFields.namedItem('platform'), input: foreignFields.namedItem('otherPlatform') },
-  { select: foreignFields.namedItem('country'), input: foreignFields.namedItem('otherCountry') }
+  { fieldset:foreignPlatformChoice, radios:foreignFields.namedItem('platform'), input:foreignFields.namedItem('otherPlatform') },
+  { fieldset:foreignCountryChoice, radios:foreignFields.namedItem('country'), input:foreignFields.namedItem('otherCountry') }
 ];
-for (const {select, input} of foreignChoices) {
+for (const {fieldset, radios, input} of foreignChoices) {
   const syncChoice = () => {
-    const custom = select.value === 'other';
+    const custom = radios.value === 'other';
     input.closest('label').hidden = !custom;
     input.disabled = !custom;
     input.required = custom;
     input.setCustomValidity('');
   };
-  select.addEventListener('change', syncChoice);
+  fieldset.addEventListener('change', syncChoice);
   input.addEventListener('input', () => input.setCustomValidity(''));
   syncChoice();
 }
@@ -1433,7 +1530,7 @@ foreignNumberRequest.addEventListener('submit', event => {
     if (!input.disabled && !input.value.trim()) input.setCustomValidity('Заполните это поле.');
   }
   if (!foreignNumberRequest.reportValidity()) return;
-  const [platform, country] = foreignChoices.map(({select, input}) => input.disabled ? select.value : input.value.trim());
+  const [platform, country] = foreignChoices.map(({radios, input}) => input.disabled ? radios.value : input.value.trim());
   const details = foreignFields.namedItem('details').value.trim();
   foreignNumberDraft.value = [
     'Здравствуйте! Нужна помощь с подключением сервиса с иностранным номером.',
@@ -1462,7 +1559,8 @@ $('#copyForeignNumberRequest').onclick = async () => {
 $('#editForeignNumberRequest').onclick = () => {
   foreignNumberReview.hidden = true;
   foreignNumberRequest.hidden = false;
-  foreignChoices[0].select.focus();
+  const chosenPlatform = foreignPlatformChoice.querySelector('input:checked') || foreignPlatformChoice.querySelector('input[type="radio"]');
+  chosenPlatform.focus();
 };
 
 function openQuickCatalog(nextMode) {
