@@ -115,6 +115,22 @@ body{--bg:#f9fafb;--surface:#fff;--ink:#17222e;--muted:#5e6b79;--line:#dfe5eb;--
 .quick-info-answer p{margin:8px 0}
 .quick-info-footer{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .quick-info-footer .btn{flex:1 1 auto;min-height:40px;padding:8px 12px}
+#repairStatusPanel { display:grid; gap:12px; max-width:720px; margin-inline:auto; }
+#repairStatusPanel[hidden], #quickInfoFooter[hidden] { display:none; }
+#repairStatusPanel p { margin:0; }
+#repairStatusForm, #trackedRequestResult {
+  padding:clamp(12px,2.5vw,22px); border:1px solid var(--line); border-radius:14px;
+  background:var(--surface); box-shadow:var(--panel-shadow);
+}
+.repair-status-input { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:stretch; }
+.repair-status-input input { min-width:0; }
+.repair-status-input input[aria-invalid="true"] { border-color:var(--blue); }
+#repairStatusError { color:var(--ink); font-size:.85rem; font-weight:650; }
+#trackedRequestResult { border-color:var(--blue); }
+#trackedRequestStatus { font-size:1rem; font-weight:650; }
+.repair-status-help { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.orderbox .repair-status-link { display:inline-block; margin-top:7px; padding:7px 0; color:var(--blue); font-weight:650; }
+@media (max-width:500px) { .repair-status-input { grid-template-columns:minmax(0,1fr); } }
 #quickInfoBack{background:none;border:0;color:var(--blue);padding:7px 0}
 body:has(.quick-dialog[open]){overflow:hidden}
 html{scroll-padding-top:120px}
@@ -607,7 +623,7 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
     <div><strong>По России</strong><span>онлайн</span></div>
   </div>
 </section>
-<section class="section workshop-request" id="order" aria-labelledby="workshopRequestHeading"><div class="wrap ordergrid"><div class="orderbox"><h2 id="workshopRequestHeading">Опишите задачу</h2><p>Укажите модель устройства и расскажите, что нужно сделать.</p></div><form class="panel formgrid" id="request">
+<section class="section workshop-request" id="order" aria-labelledby="workshopRequestHeading"><div class="wrap ordergrid"><div class="orderbox"><h2 id="workshopRequestHeading">Опишите задачу</h2><p>Укажите модель устройства и расскажите, что нужно сделать.</p><a class="repair-status-link" href="?info=status" data-quick-info="status">Статус заявки</a></div><form class="panel formgrid" id="request">
   <label class="field full"><span class="field-title">Что вас интересует?</span><select id="service" required></select></label>
   <p class="request-topic full" id="requestTopic" role="status" hidden></p>
   <label class="field full" id="requestContext" hidden>
@@ -639,15 +655,8 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
   <div class="field full" id="trackedRequest" hidden>
     <button class="btn alt" type="button" id="createTrackedRequest">Создать заявку с номером</button>
     <span class="field-hint">Заявка сохранится на сайте. Подтвердите её в Telegram, чтобы мастер получил описание, а вы могли узнать статус и получить уведомление о готовности.</span>
+    <p class="request-status" id="trackedRequestFeedback" role="status"></p>
   </div>
-  <section class="field full" id="trackedRequestResult" aria-label="Статус заявки" hidden>
-    <p id="trackedRequestStatus" role="status"></p>
-    <div class="request-buttons">
-      <a class="btn" id="trackedTelegram" target="_blank" rel="noopener noreferrer" hidden>Подтвердить заявку в Telegram</a>
-      <button class="btn alt" type="button" id="refreshTrackedRequest" hidden>Обновить статус</button>
-      <button class="btn alt" type="button" id="copyTrackedRequest" hidden>Скопировать личную ссылку</button>
-    </div>
-  </section>
   <p class="request-status full" id="requestStatus" role="status"></p>
   <label class="field full" id="copyFallback" hidden>Текст запроса<textarea id="copyText" readonly></textarea></label>
 </form></div></section>
@@ -672,8 +681,34 @@ body .price-list .quick-price-heading { display:grid; justify-content:start; }
   <p id="priceCount" role="status"></p>
 </div>
 <div class="quick-info-answer" id="quickInfoAnswer"></div>
+<section id="repairStatusPanel" aria-label="Проверка статуса заявки" hidden>
+  <section class="field" id="trackedRequestResult" aria-label="Результат проверки" hidden>
+    <p id="trackedRequestStatus" role="status"></p>
+    <div class="request-buttons">
+      <a class="btn" id="trackedTelegram" target="_blank" rel="noopener noreferrer" hidden>Подтвердить заявку в Telegram</a>
+      <button class="btn alt" type="button" id="refreshTrackedRequest" hidden>Обновить статус</button>
+      <button class="btn alt" type="button" id="copyTrackedRequest" hidden>Скопировать личную ссылку</button>
+    </div>
+    <p class="field-hint" id="trackedCopyFeedback" role="status" hidden></p>
+  </section>
+  <form id="repairStatusForm" novalidate>
+    <div class="field">
+      <label class="field-title" for="repairStatusLink">Личная ссылка на заявку</label>
+      <div class="repair-status-input">
+        <input id="repairStatusLink" type="url" required maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="repairStatusHint repairStatusError" placeholder="Вставьте личную ссылку">
+        <button class="btn" type="submit">Проверить статус</button>
+      </div>
+      <span id="repairStatusHint" class="field-hint">Ссылка выдаётся при создании заявки с номером.</span>
+      <p id="repairStatusError" role="alert" hidden>Вставьте полную личную ссылку с этого сайта.</p>
+    </div>
+  </form>
+  <div class="repair-status-help">
+    <p class="muted">Если вы писали мастеру напрямую, спросите о готовности в том же чате.</p>
+    <a class="btn alt" href="https://t.me/Kaduk0v" target="_blank" rel="noopener noreferrer">Написать мастеру</a>
+  </div>
+</section>
 <button type="button" id="quickInfoBack" data-quick-info hidden>Все вопросы</button>
-<div class="quick-info-footer">
+<div class="quick-info-footer" id="quickInfoFooter">
   <a class="btn alt" href="tel:+79156484238">Позвонить</a>
   <a class="btn alt" id="quickInfoTelegram" href="https://t.me/Kaduk0v" target="_blank" rel="noopener">Telegram</a>
   <a class="btn alt" href="https://vk.ru/phoneugra" target="_blank" rel="noopener">ВКонтакте</a>
@@ -1881,13 +1916,9 @@ topics.push({
   summary: 'Проверенные цены и уточнение наличия',
   keywords: 'прайс цена цены стоимость сколько стоит техника детали'
 }, {
-  key: 'status', title: 'Как узнать статус заявки',
+  key: 'status', title: 'Статус заявки',
   summary: 'Личная ссылка на заявку и обновление статуса',
-  keywords: 'статус заявки номер готовность заявки заказ отслеживание когда готово',
-  facts: [
-    'Откройте личную ссылку, которую получили при создании заявки, и нажмите «Обновить статус».',
-    'Если вы отправили мастеру сообщение без номера заявки, уточните ход работы в том же чате.'
-  ]
+  keywords: 'статус заявки номер готовность заявки заказ отслеживание когда готово'
 });
 
 const priceQuery = $('#priceQuery');
@@ -1936,9 +1967,13 @@ function openQuickInfo(key) {
   const windowKey = 'info:' + (key || '');
   rememberWindowScroll(windowKey);
   const showContacts = key === 'contact';
+  const showRepairStatus = key === 'status';
+  const repairStatusPanel = $('#repairStatusPanel');
   quickInfoDialog.classList.toggle('contact-sheet', showContacts);
   $('#contactDetails').hidden = !showContacts;
-  $('#quickInfoAnswer').hidden = showContacts;
+  $('#quickInfoAnswer').hidden = showContacts || showRepairStatus;
+  repairStatusPanel.hidden = !showRepairStatus;
+  $('#quickInfoFooter').hidden = showRepairStatus;
   const product = priceEntries.find(value => value.id === key);
   const topic = topics.find(value => value.key === key);
   const isPriceList = key === 'prices';
@@ -1947,7 +1982,7 @@ function openQuickInfo(key) {
   $('#quickInfoIndex').hidden = Boolean(topic || product);
   $('#priceFilter').hidden = !isPriceList;
   const back = $('#quickInfoBack');
-  back.hidden = isPriceList || (!topic && !product);
+  back.hidden = isPriceList || showRepairStatus || (!topic && !product);
   back.dataset.quickInfo = product ? 'prices' : '';
   back.textContent = product ? 'Весь прайс' : 'Все вопросы';
   const requestLink = $('#quickInfoRequest');
@@ -1978,6 +2013,7 @@ function openQuickInfo(key) {
   if (isPriceList) renderPriceList();
   else $('#quickInfoAnswer').replaceChildren(...paragraphs);
   quickDialog(quickInfoDialog, {key: windowKey, restore: () => openQuickInfo(key)});
+  if (showRepairStatus) repairStatusPanel.dispatchEvent(new Event('repair-status-open'));
 }
 
 for (const topic of topics) {
@@ -2048,6 +2084,7 @@ workspacePickerItems.append(
   ...directions.map(({key, label}) => workspaceButton(key === 'foreign-number' ? 'Иностранный номер' : label, () => openServiceWindow(key))),
   workspaceButton('Каталог', () => (workspaceTabs.get(storefrontDialog.id)?.restore || openStorefront)()),
   workspaceButton('Описать задачу', openQuickRequest),
+  workspaceButton('Статус заявки', () => openQuickInfo('status')),
   workspaceButton('Проверенные цены', () => openQuickInfo('prices')),
   workspaceButton('Контакты', () => openQuickInfo('contact')),
   workspaceButton('Кабинет', () => quickDialog(accountDialog)),
@@ -2804,4 +2841,4 @@ if (priceParam === '1' || priceEntries.some(product => product.id === priceParam
 } else if (serviceParam === 'foreign-number') {
   openServiceWindow(serviceParam);
 }
-</script><script src="repair-request.js?v=1" defer></script></body></html>
+</script><script src="repair-request.js?v=2" defer></script></body></html>
