@@ -52,10 +52,7 @@ function showDetail(x,cover){
  const body=$('detailBody');
  body.replaceChildren();
  const info=node('div',undefined,'detail-info');
- if(cover?.src){
-  const box=node('div',undefined,'photo detail-photo'),img=node('img');
-  img.src=cover.src;img.alt=x.name;box.append(img);body.append(box);
- }
+ if(!x.checked&&bucket){const box=node('div','Фото загружается…','photo detail-photo');const controls=node('div',undefined,'photo-controls');controls.hidden=true;body.append(box,controls);gallery(x,box,controls,epoch);}else if(cover?.src){const box=node('div',undefined,'photo detail-photo'),img=node('img');img.src=cover.src;img.alt=x.name;box.append(img);body.append(box);}
  info.append(node('p',price(x),'price'),stockLabel(x));
  if(x.checked)info.append(node('p','Цена проверена '+x.checked,'meta'));
  if(x.sku)info.append(node('p','Артикул: '+x.sku,'meta'));
@@ -216,5 +213,19 @@ $('refresh').addEventListener('click', () => {
  if (client) load();
  else location.reload();
 });
-$('prev').addEventListener('click',()=>{if(page>0){page--;load();}});$('next').addEventListener('click',()=>{page++;load();});window.addEventListener('pagehide',()=>{++epoch;release();});window.addEventListener('pageshow',e=>{if(e.persisted)load();});setTab();filterSummary();load();
+$('prev').addEventListener('click',()=>{if(page>0){page--;load();}});$('next').addEventListener('click',()=>{page++;load();});window.addEventListener('pagehide',()=>{++epoch;release();});window.addEventListener('pageshow',e=>{if(e.persisted)load();});setTab();filterSummary();
+ const deepId=params.get('product');
+ async function loadDeepProduct(id){
+   if(!client||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){load();return}
+   const token=++epoch;
+   try{
+     const rows=guard(await client.from('catalog_products').select('id,sku,name,catalog,category,brand,compatibility,description,price_rub,stock_status,created_at').eq('published',true).eq('id',id).limit(1));
+     if(token!==epoch)return;
+     if(!rows.length){load();return}
+     container.replaceChildren();showRows(rows,token);
+     const back=button('Показать весь каталог',()=>{back.remove();load()});back.className='kd-deep-back';container.before(back);
+     showDetail(rows[0],null);
+   }catch{if(token===epoch)load()}
+ }
+ if(deepId)loadDeepProduct(deepId);else load();
 })();
