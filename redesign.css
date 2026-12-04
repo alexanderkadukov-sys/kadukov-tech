@@ -214,3 +214,8 @@ body.kd-catalog .kd-deep-back{margin-bottom:12px}
 @media(max-width:340px){body .wrap{width:calc(100% - 24px)}body .masthead-actions{gap:2px}body .kd-brand img{width:108px}body .kd-brand small{font-size:9px}.kd-actions{grid-template-columns:1fr}.kd-direction::before{aspect-ratio:3}}
 @media(max-height:460px) and (orientation:landscape){body .kd-mobilebar{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Search can be moved into the existing workspace by its original controller. */
+body #quickSearch:not(:focus-within) .kd-search-clear:focus-visible,body #quickSearch .kd-search-close:focus-visible{outline:2px solid var(--kd-focus)}
+body .kd-mobilebar.kd-keyboard-open{opacity:0}
+body .kd-direction:focus-visible{outline-offset:2px}

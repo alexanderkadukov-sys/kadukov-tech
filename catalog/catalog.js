@@ -181,7 +181,7 @@ function showFallback(localRows, sort, start, token) {
   $('prev').disabled = page === 0;
  }
 }
-async function load(){clearTimeout(debounce);if($('productDialog').open)$('productDialog').close();const token=++epoch;release();container.replaceChildren();say('Загрузка товаров…');$('prev').disabled=true;$('next').disabled=true;$('page').textContent=page+1;
+async function load(){document.querySelector('.kd-deep-back')?.remove();clearTimeout(debounce);if($('productDialog').open)$('productDialog').close();const token=++epoch;release();container.replaceChildren();say('Загрузка товаров…');$('prev').disabled=true;$('next').disabled=true;$('page').textContent=page+1;
  const localRows=filterChecked($('search').value);
  const sort=$('sort').value;
  const start=page*PAGE;
